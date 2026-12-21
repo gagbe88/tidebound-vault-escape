@@ -8,10 +8,12 @@ import {
   drawOutlinedText,
   drawRivetRow,
   roundedRectPath,
+  fitText,
 } from './artPaletteBrassTeal.js';
 import { scrawlGlowStrength, scrawlGlowLines } from './uvTorchWallWriting.js';
 import { mechanismForLock, scrawlForChamber } from './mechanisms48PuzzleParts.js';
 import { LOCK_KEYPAD, LOCK_DIAL, LOCK_HOIST } from './lockOrders12RotatingSequence.js';
+import { buildClueChain } from './auditVaultCountsAndEndings.js';
 
 const KEY_GRID = { x: 74, y: 232, width: 100, height: 82, gapX: 10, gapY: 12, columns: 3 };
 
@@ -154,9 +156,10 @@ function drawUvCloseUp(context, state, hud, clockSeconds) {
     drawOutlinedText(context, String(digits[0]), UV_PANEL.x + 120, UV_PANEL.y + 190, '700 150px "Trebuchet MS", sans-serif', '#efe2ff', 'center', `rgba(120, 80, 255, ${0.9 * glow})`, 10);
     drawOutlinedText(context, String(digits[1]), UV_PANEL.x + 264, UV_PANEL.y + 190, '700 150px "Trebuchet MS", sans-serif', '#efe2ff', 'center', `rgba(120, 80, 255, ${0.9 * glow})`, 10);
     scrawlGlowLines(digits).forEach((line, index) => {
-      drawOutlinedText(context, line, UV_PANEL.x + UV_PANEL.width / 2, UV_PANEL.y + 330 + index * 32, '700 20px "Trebuchet MS", sans-serif', PALETTE.violet, 'center', 'rgba(0, 0, 0, 0.7)', 3);
+      drawOutlinedText(context, line, UV_PANEL.x + UV_PANEL.width / 2, UV_PANEL.y + 310 + index * 26, '700 18px "Trebuchet MS", sans-serif', PALETTE.violet, 'center', 'rgba(0, 0, 0, 0.7)', 3);
     });
-    drawOutlinedText(context, 'LAST TWO DIGITS OF THE CIPHER', UV_PANEL.x + UV_PANEL.width / 2, UV_PANEL.y + 470, '700 15px "Trebuchet MS", sans-serif', PALETTE.cream, 'center', 'rgba(0, 0, 0, 0.7)', 3);
+    drawOutlinedText(context, 'LAST TWO DIGITS OF THE CIPHER', UV_PANEL.x + UV_PANEL.width / 2, UV_PANEL.y + 392, '700 14px "Trebuchet MS", sans-serif', PALETTE.cream, 'center', 'rgba(0, 0, 0, 0.7)', 3);
+    drawClueChainBlock(context, state);
   } else {
     for (let patch = 0; patch < 9; patch += 1) {
       context.fillStyle = 'rgba(200, 245, 235, 0.16)';
@@ -168,6 +171,26 @@ function drawUvCloseUp(context, state, hud, clockSeconds) {
     drawOutlinedText(context, 'lift the UV torch from the high shelf and use it here', UV_PANEL.x + UV_PANEL.width / 2, UV_PANEL.y + 270, '600 15px "Trebuchet MS", sans-serif', 'rgba(226, 250, 240, 0.5)', 'center', 'rgba(0, 0, 0, 0.5)', 3);
   }
   context.restore();
+}
+
+function drawClueChainBlock(context, state) {
+  const chain = buildClueChain(state);
+  const left = UV_PANEL.x + 14;
+  const centre = UV_PANEL.x + UV_PANEL.width / 2;
+  const mono = '700 10px "Consolas", monospace';
+  drawOutlinedText(context, 'CLUE TO TOOL TO LOCK · REAL IDS', centre, UV_PANEL.y + 410, '700 12px "Trebuchet MS", sans-serif', PALETTE.brassBright, 'center', 'rgba(0, 0, 0, 0.7)', 2);
+  const lines = [
+    chain.painting ? `clue ${chain.painting.id}` : 'clue unavailable',
+    chain.keypad ? `teaches ${chain.painting ? chain.painting.teaches : 'nothing'} → ${chain.keypad.id}` : '',
+    chain.torch && chain.scrawl ? `tool ${chain.torch.id} reads ${chain.scrawl.id}` : '',
+    chain.scrawlMechanism ? `feeds ${chain.scrawlMechanism.id} → lock ${chain.keypad ? chain.keypad.lockId : 'brass-keypad'}` : '',
+    `tide: in order +${chain.costs.inOrder} · out of order +${chain.costs.outOfOrder}`,
+    `wrong cipher or dial +${chain.costs.wrongAttempt} (${chain.difficulty.name.toLowerCase()})`,
+  ].filter(Boolean);
+  lines.forEach((line, index) => {
+    const warn = index >= lines.length - 2;
+    drawOutlinedText(context, fitText(context, line, mono, UV_PANEL.width - 28), left, UV_PANEL.y + 430 + index * 15, mono, warn ? PALETTE.warn : PALETTE.seaFoam, 'left', 'rgba(0, 0, 0, 0.6)', 2);
+  });
 }
 
 function drawCloseUpFooter(context, state, hud, hoveredId) {

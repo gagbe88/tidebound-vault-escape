@@ -16,6 +16,7 @@ import { isClueReachable, floodedClueLine } from './clues144InPlainSight.js';
 import { isToolReachable, toolById } from './inventory36Tools.js';
 import { waterlineForNotch, tideHeightAt, floatingBottleArrival, FULL_NOTCH } from './tideHeights24FloodingRoom.js';
 import { chooseEnding, escapeScore, medalForScore, gaugeReadout } from './tideGaugeAndEndings9.js';
+import { buildClueChain, mechanismForClueId } from './auditVaultCountsAndEndings.js';
 import {
   createKeypadEntry,
   pressKeypadDigit,
@@ -59,6 +60,12 @@ export const ROOM_HOTSPOTS = [
 export function hotspotById(id) {
   return ROOM_HOTSPOTS.find((spot) => spot.id === id) ?? null;
 }
+
+const LOCK_CAUSE_NAMES = {
+  [LOCK_KEYPAD]: 'keypad',
+  [LOCK_DIAL]: 'dial',
+  [LOCK_HOIST]: 'winch',
+};
 
 function mechanismOf(state, lockId) {
   return state.locks[lockId].mechanism;
@@ -140,13 +147,16 @@ function noteFloatingBottle(state) {
   return bottleClue;
 }
 
-export function raiseTide(state, notches, reason) {
+export function raiseTide(state, notches, reason, cause = 'the tide') {
   const previous = state.notch;
   state.notch = Math.min(FULL_NOTCH, state.notch + Math.max(1, notches));
+  state.tideChange = { before: previous, after: state.notch, cause, reason };
   noteFloodedCards(state, previous);
   noteFloatingBottle(state);
   if (state.notch >= FULL_NOTCH) {
-    finishEscape(state, 'the-room-fills');
+    // The flood ending is not preset: chooseEnding splits it by how many locks were opened
+    // against the told order, so a wrong order flood is a state the room can really reach.
+    finishEscape(state, null);
     say(state, `The tide reaches notch ${FULL_NOTCH} and the vault is full.`, 'flood');
   } else if (reason) {
     say(state, `${reason} The tide climbs to notch ${state.notch}.`, 'tide');
@@ -166,8 +176,20 @@ function revealClue(state, clue, via = 'read') {
   state.cluesFound.push(clue.id);
   if (clue.teaches !== 'nothing' && !state.knownParts.includes(clue.teaches)) state.knownParts.push(clue.teaches);
   state.score += 40;
-  state.journal.unshift({ clueId: clue.id, title: clue.title, text: clue.text, placement: clue.placement, via, essential: clue.essential });
-  return { ok: true, message: clue.text, clue };
+  const mechanism = mechanismForClueId(clue.id);
+  state.journal.unshift({
+    clueId: clue.id,
+    title: clue.title,
+    text: clue.text,
+    placement: clue.placement,
+    via,
+    essential: clue.essential,
+    teaches: clue.teaches,
+    mechanismId: mechanism ? mechanism.id : null,
+    lockId: mechanism ? mechanism.lockId : null,
+  });
+  const reference = mechanism ? `→ ${mechanism.id}` : 'scenery card, feeds nothing';
+  return { ok: true, message: clue.text, clue, reference };
 }
 
 function clueOnPlacement(state, placement) {
@@ -187,18 +209,18 @@ function openLock(state, lockId) {
   const surge = inOrder ? 1 : state.escape.lockOrder.surgeOnWrong;
   const line = lock.mechanism ? lock.mechanism.solvedLine : `The ${LOCK_NAMES[lockId]} opens.`;
   say(state, `${line} ${points} points.`, 'lock');
-  raiseTide(state, surge, inOrder ? 'One lock open, one notch up.' : 'Opened out of order, the tide surges.');
+  raiseTide(state, surge, inOrder ? 'One lock open, one notch up.' : 'Opened out of order, the tide surges.', `${LOCK_CAUSE_NAMES[lockId]} ${inOrder ? 'in order' : 'out of order'}`);
   return { ok: true, inOrder, points, message: state.message };
 }
 
-function chargeWrongAttempt(state, message) {
+function chargeWrongAttempt(state, message, cause = 'wrong attempt') {
   state.wrongAttempts += 1;
   penaltyForWrongAttempt(state);
   const armed = state.easeSurgeArmed;
   const surge = Math.max(1, state.escape.difficulty.surgeOnWrong - (armed ? 1 : 0));
   state.easeSurgeArmed = false;
   say(state, `${message}${armed ? ' The oil can spares one notch.' : ''}`, 'wrong');
-  raiseTide(state, surge, '');
+  raiseTide(state, surge, '', cause);
   return { ok: false, message: state.message };
 }
 
@@ -237,7 +259,7 @@ export function inspectTarget(state, targetId) {
     return { ok: false, message: state.message };
   }
   const result = revealClue(state, clue);
-  say(state, result.message, result.ok ? 'clue' : 'info');
+  say(state, result.reference ? `${result.message} ${result.reference}` : result.message, result.ok ? 'clue' : 'info');
   return result;
 }
 
@@ -267,8 +289,9 @@ export function useToolOn(state, toolId, targetId) {
     state.uvRevealed = true;
     const scrawl = scrawlForChamber(state.chamber.id);
     const reading = readScrawlWithTorch(state.inventory, scrawl.answer);
+    const torch = state.inventory.find((held) => held.kind === 'uv-torch');
     const result = revealClue(state, clueOnPlacement(state, 'wall scrawl'), 'uv');
-    say(state, `${reading.message} ${result.ok ? result.message : ''}`.trim(), 'clue');
+    say(state, `${reading.message} ${result.ok ? result.message : ''} ${torch ? `Tool ${torch.id}.` : ''}`.trim(), 'clue');
     return { ok: result.ok, message: state.message };
   }
   if (tool.use === 'recover-clue') {
@@ -329,7 +352,7 @@ export function submitKeypad(state) {
   }
   if (!verdict.ok) {
     clearKeypadEntry(state.keypadEntry);
-    return chargeWrongAttempt(state, verdict.message);
+    return chargeWrongAttempt(state, verdict.message, 'wrong cipher');
   }
   clearKeypadEntry(state.keypadEntry);
   const opened = openLock(state, LOCK_KEYPAD);
@@ -358,7 +381,7 @@ export function submitDial(state) {
   }
   if (!verdict.ok) {
     resetDial(state.dialState);
-    return chargeWrongAttempt(state, verdict.message);
+    return chargeWrongAttempt(state, verdict.message, 'wrong dial ring');
   }
   resetDial(state.dialState);
   const opened = openLock(state, LOCK_DIAL);
@@ -503,6 +526,8 @@ export function readHud(state) {
     grate: grateState(state.notch),
     message: state.message,
     messageKind: state.messageKind,
+    tideChange: state.tideChange ?? null,
+    chain: buildClueChain(state),
     finished: state.finished,
     ending: state.ending ?? null,
     finalScore: state.finalScore,

@@ -99,7 +99,20 @@ function drawTideGaugeStrip(context, x, y, width, height, state, hud) {
   context.fill();
   drawOutlinedText(context, '1', trackX + 2, y + 70, '600 12px "Trebuchet MS", sans-serif', 'rgba(226, 250, 240, 0.7)', 'left');
   drawOutlinedText(context, '24', trackX + trackWidth, y + 70, '600 12px "Trebuchet MS", sans-serif', 'rgba(226, 250, 240, 0.7)', 'right');
-  drawOutlinedText(context, 'EVERY LOCK RAISES THE TIDE ONE NOTCH', trackX + trackWidth / 2, y + 70, '600 12px "Trebuchet MS", sans-serif', 'rgba(226, 250, 240, 0.7)', 'center');
+  const causeLine = hud.tideChange
+    ? `WAS ${hud.tideChange.before}, NOW ${hud.tideChange.after} · ${hud.tideChange.cause.toUpperCase()}`
+    : 'EVERY LOCK RAISES THE TIDE ONE NOTCH';
+  drawOutlinedText(
+    context,
+    fitText(context, causeLine, '700 11px "Trebuchet MS", sans-serif', trackWidth - 44),
+    trackX + trackWidth / 2,
+    y + 70,
+    '700 11px "Trebuchet MS", sans-serif',
+    hud.tideChange ? PALETTE.brassBright : 'rgba(226, 250, 240, 0.7)',
+    'center',
+    'rgba(0, 0, 0, 0.6)',
+    2,
+  );
   context.restore();
 }
 

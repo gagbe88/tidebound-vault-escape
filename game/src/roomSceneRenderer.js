@@ -20,6 +20,7 @@ import {
 import { waterlineForNotch, NOTCH_COUNT } from './tideHeights24FloodingRoom.js';
 import { ROOM_HOTSPOTS } from './roomSimulationStateMachine.js';
 import { LOCK_KEYPAD, LOCK_DIAL, LOCK_HOIST } from './lockOrders12RotatingSequence.js';
+import { isToolReachable } from './inventory36Tools.js';
 
 /** The door's own frame in the room. */
 export const DOOR_FRAME = { x: 420, y: 150, width: 440, height: 510 };
@@ -363,12 +364,17 @@ function drawShelfUnit(context, x, y, width, height, state, hud) {
   }
   for (const tool of state.escape.tools) {
     const taken = state.inventory.some((held) => held.id === tool.id);
+    const drowned = !taken && !isToolReachable(tool, state.notch);
     const slotX = x + 22 + (tool.index % 3) * 40;
     const slotY = tool.shelf === 'high' ? y + 8 : y + 78;
-    context.globalAlpha = taken ? 0.42 : 1;
-    if (!taken) drawLampGlow(context, slotX, slotY + 20, 26, 0.25);
-    drawToolGlyph(context, slotX, slotY + 20, tool.kind, taken);
+    context.globalAlpha = taken ? 0.42 : drowned ? 0.3 : 1;
+    if (!taken && !drowned) drawLampGlow(context, slotX, slotY + 20, 26, 0.25);
+    drawToolGlyph(context, slotX, slotY + 20, tool.kind, taken || drowned);
     context.globalAlpha = 1;
+    if (drowned) {
+      drawPlate(context, slotX - 17, slotY + 24, 34, 10, 3, 'rgba(96, 30, 26, 0.92)', 'rgba(255, 170, 150, 0.6)', 1);
+      drawOutlinedText(context, `UNDER ${tool.drownedAtNotch}`, slotX, slotY + 29, '700 8px "Trebuchet MS", sans-serif', PALETTE.cream, 'center', 'rgba(0, 0, 0, 0.5)', 1);
+    }
     if (taken) {
       context.strokeStyle = 'rgba(226, 250, 240, 0.28)';
       context.lineWidth = 2;
@@ -668,25 +674,35 @@ function drawDialLock(context, state, hud, clockSeconds) {
   context.restore();
 }
 
-/** The chain winch: a drum, a chain up to the ceiling and a progress ring. */
+/** The winch panel: a hook chip, one pip per honest pull, and the chain taking the strain. */
 function drawWinchLock(context, state, hud, clockSeconds) {
   const { x, y, width, height } = WINCH_PANEL;
   const open = state.locks[LOCK_HOIST].open;
+  const needed = state.locks[LOCK_HOIST].mechanism.answer;
   context.save();
   drawPlate(context, x, y, width, height, 10, 'rgba(30, 22, 8, 0.85)', open ? PALETTE.good : PALETTE.brassShade, 3);
   drawOutlinedText(context, 'WINCH', x + width / 2, y + 16, '700 15px "Trebuchet MS", sans-serif', open ? PALETTE.good : PALETTE.brassBright, 'center', 'rgba(0, 0, 0, 0.6)', 3);
+  const hookReady = hud.hasHook || open;
+  drawPlate(context, x + 12, y + 22, width - 24, 14, 4, hookReady ? 'rgba(24, 96, 68, 0.9)' : 'rgba(96, 56, 24, 0.9)', hookReady ? PALETTE.good : PALETTE.warn, 1);
+  drawOutlinedText(context, hookReady ? 'HOOK SET' : 'HOOK NEEDED', x + width / 2, y + 32, '700 9px "Trebuchet MS", sans-serif', PALETTE.cream, 'center', 'rgba(0, 0, 0, 0.5)', 1);
+  const pipWidth = 12;
+  const pipGap = 5;
+  const pipStart = x + width / 2 - (needed * pipWidth + (needed - 1) * pipGap) / 2;
+  for (let pip = 0; pip < needed; pip += 1) {
+    const filled = open || pip < state.hoistPulls;
+    drawPlate(context, pipStart + pip * (pipWidth + pipGap), y + 42, pipWidth, 9, 3, filled ? PALETTE.good : 'rgba(12, 10, 6, 0.9)', filled ? PALETTE.good : PALETTE.brassShade, 1);
+  }
   context.strokeStyle = 'rgba(220, 228, 228, 0.85)';
-  context.lineWidth = 4;
-  const lift = open ? 0 : (1 - hud.chainProgress) * 30;
-  for (let link = 0; link < 6; link += 1) {
+  context.lineWidth = 3;
+  const lift = open ? 0 : (1 - hud.chainProgress) * 18;
+  for (let link = 0; link < 5; link += 1) {
     context.beginPath();
-    context.ellipse(x + width / 2, y + 30 + link * 12 - lift, 5, 8, 0, 0, Math.PI * 2);
+    context.ellipse(x + width / 2, y + 62 + link * 9 - lift, 4, 6, 0, 0, Math.PI * 2);
     context.stroke();
   }
-  const drumY = y + 78 - (open ? 10 : 0);
-  drawPlate(context, x + 22, drumY, width - 44, 20, 8, PALETTE.brass, PALETTE.brassShade, 3);
-  const needed = state.locks[LOCK_HOIST].mechanism.answer;
-  drawOutlinedText(context, `${state.hoistPulls} / ${needed} PULLS`, x + width / 2, y + height - 6, '700 12px "Trebuchet MS", sans-serif', open ? PALETTE.good : PALETTE.cream, 'center', 'rgba(0, 0, 0, 0.7)', 3);
+  const drumY = y + 96 - (open ? 8 : 0);
+  drawPlate(context, x + 22, drumY, width - 44, 14, 6, PALETTE.brass, PALETTE.brassShade, 2);
+  drawOutlinedText(context, `${state.hoistPulls} / ${needed} PULLS`, x + width / 2, y + height - 4, '700 11px "Trebuchet MS", sans-serif', open ? PALETTE.good : PALETTE.cream, 'center', 'rgba(0, 0, 0, 0.7)', 3);
   context.restore();
 }
 
@@ -869,7 +885,7 @@ function drawRisingWater(context, state, hud, clockSeconds) {
   drawSurfaceFoam(context, surfaceY, clockSeconds);
   drawFloatingDebris(context, surfaceY, clockSeconds);
   context.restore();
-  drawSubmergedLockStatus(context, state, surfaceY);
+  drawSubmergedLockStatus(context, state, hud, surfaceY);
   drawTideLineLabel(context, surfaceY, state);
 }
 
@@ -913,15 +929,34 @@ function drawSurfaceFoam(context, surfaceY, clockSeconds) {
   context.restore();
 }
 
-/** The lock lamps again, seen through the flood, so a drowned lock still reads on the cover. */
-function drawSubmergedLockStatus(context, state, surfaceY) {
-  if (surfaceY < 620) return;
+/** The lock lamps and the winch again, seen through the flood, so a drowned control still reads. */
+function drawSubmergedLockStatus(context, state, hud, surfaceY) {
+  if (surfaceY >= 660) return;
   context.save();
-  context.globalAlpha = 0.86;
-  drawLockLamps(context, state);
+  context.globalAlpha = 0.88;
+  if (surfaceY < 620) drawLockLamps(context, state);
+  if (surfaceY < WINCH_PANEL.y + WINCH_PANEL.height) drawWinchLock(context, state, hud, 0);
   context.globalAlpha = 1;
-  context.fillStyle = 'rgba(26, 128, 138, 0.16)';
-  context.fillRect(440, 630, 460, 44);
+  context.fillStyle = 'rgba(26, 128, 138, 0.15)';
+  if (surfaceY < 620) context.fillRect(440, 630, 460, 44);
+  if (surfaceY < WINCH_PANEL.y + WINCH_PANEL.height) {
+    context.fillRect(WINCH_PANEL.x, Math.max(WINCH_PANEL.y, surfaceY), WINCH_PANEL.width, WINCH_PANEL.y + WINCH_PANEL.height - Math.max(WINCH_PANEL.y, surfaceY));
+  }
+  context.restore();
+  drawFloodedToolTags(context, state);
+}
+
+/** The drowned shelf tags again, over the flood, so the flooded tool and its notch stay readable. */
+function drawFloodedToolTags(context, state) {
+  context.save();
+  for (const tool of state.escape.tools) {
+    const taken = state.inventory.some((held) => held.id === tool.id);
+    if (taken || isToolReachable(tool, state.notch)) continue;
+    const slotX = 250 + 22 + (tool.index % 3) * 40;
+    const slotY = 540 + (tool.shelf === 'high' ? 8 : 78);
+    drawPlate(context, slotX - 24, slotY + 20, 48, 15, 4, 'rgba(70, 18, 16, 0.96)', 'rgba(255, 190, 170, 0.9)', 2);
+    drawOutlinedText(context, `UNDER ${tool.drownedAtNotch}`, slotX, slotY + 30, '700 10px "Trebuchet MS", sans-serif', '#ffe9df', 'center', 'rgba(0, 0, 0, 0.7)', 2);
+  }
   context.restore();
 }
 

@@ -19,6 +19,7 @@ import { CLUES } from './clues144InPlainSight.js';
 import { TOOLS } from './inventory36Tools.js';
 import { ENDINGS, DIFFICULTY_TIDES, MEDALS } from './tideGaugeAndEndings9.js';
 import { ESCAPE_AXES, TOTAL_ESCAPES, ESCAPES_PER_CHAMBER, escapeNumberFor, chamberRosterWithEscapeCounts } from './escapeGenerator3456SeededEscapes.js';
+import { drawAuditLauncher } from './auditVaultCountsAndEndings.js';
 
 const MAP_CARD = { width: 292, height: 150, gapX: 12, gapY: 14, startX: 38, startY: 152 };
 
@@ -53,6 +54,7 @@ export function drawChamberMapPanel(context, state, hud) {
     drawChamberCard(context, row, x, y, state);
   });
   drawMapFooter(context, state);
+  drawAuditLauncher(context, null);
   drawOutlinedText(context, '[M] or [ESC] closes the map', 1236, 776, '700 15px "Trebuchet MS", sans-serif', 'rgba(226, 250, 240, 0.75)', 'right', 'rgba(0, 0, 0, 0.6)', 3);
   context.restore();
 }
@@ -153,6 +155,7 @@ export function drawClueJournalPanel(context, state, hud) {
   drawToolGridPanel(context, state);
   drawClueJournalColumn(context, state);
   drawMechanismStrip(context, state);
+  drawAuditLauncher(context, null);
   drawOutlinedText(context, '[J] or [ESC] closes the journal', 1236, 776, '700 15px "Trebuchet MS", sans-serif', 'rgba(226, 250, 240, 0.75)', 'right', 'rgba(0, 0, 0, 0.6)', 3);
   context.restore();
 }
@@ -196,10 +199,14 @@ function drawClueJournalColumn(context, state) {
     drawOutlinedText(context, entry.title, 738, y + 16, '700 15px "Trebuchet MS", sans-serif', '#3a2408', 'left', 'rgba(255, 255, 255, 0.35)', 2);
     drawOutlinedText(context, entry.placement.toUpperCase(), 1228, y + 16, '700 11px "Trebuchet MS", sans-serif', '#7a5a2a', 'right', 'rgba(255, 255, 255, 0.3)', 2);
     context.font = '600 13px "Trebuchet MS", sans-serif';
-    const lines = wrapText(context, entry.text, 496).slice(0, 3);
+    const lines = wrapText(context, entry.text, 496).slice(0, 2);
     lines.forEach((line, lineIndex) => {
       drawOutlinedText(context, line, 738, y + 38 + lineIndex * 17, '600 13px "Trebuchet MS", sans-serif', '#3f2c10', 'left', 'rgba(255, 255, 255, 0.25)', 2);
     });
+    const chainLine = entry.mechanismId
+      ? `${entry.clueId} · ${entry.teaches} → ${entry.mechanismId} · ${entry.lockId}`
+      : `${entry.clueId} · scenery, feeds nothing`;
+    drawOutlinedText(context, fitText(context, chainLine, '700 10px "Consolas", monospace', 496), 738, y + 70, '700 10px "Consolas", monospace', '#6a4a18', 'left', 'rgba(255, 255, 255, 0.3)', 2);
   });
   drawHiddenCardRow(context, state, entries.length);
   context.restore();

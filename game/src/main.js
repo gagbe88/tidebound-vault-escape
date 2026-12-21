@@ -14,6 +14,7 @@ import { STAGE } from './artPaletteBrassTeal.js';
 import { createEscapeState, applyAction, readHud, restartEscape } from './roomSimulationStateMachine.js';
 import { drawChamberMapPanel, drawClueJournalPanel, drawEndingOverlay, endingButtonRects } from './panelsChamberMapAndJournal.js';
 import { drawCloseUpPanel } from './vaultDoorCloseUp.js';
+import { drawAuditPanel, auditButtonRects } from './auditVaultCountsAndEndings.js';
 import { drawHud } from './interfaceHudOverlay.js';
 import { createSoundEngine } from './soundWebAudioChimes.js';
 import { buildScreenshotState } from './screenshotDirector.js';
@@ -62,7 +63,7 @@ function stagePoint(event) {
 }
 
 function setScreen(next) {
-  if (next === 'closeup' || next === 'room' || next === 'map' || next === 'journal') screen = next;
+  if (next === 'closeup' || next === 'room' || next === 'map' || next === 'journal' || next === 'audit') screen = next;
   announce();
 }
 
@@ -123,7 +124,11 @@ function onClick(event) {
   } else if (screen === 'closeup') {
     action = actionForCloseUpPoint(state, point.x, point.y);
   } else if (screen === 'map' || screen === 'journal') {
-    action = { kind: 'ui', screen: 'room' };
+    const audit = auditButtonRects().find((rect) => rect.id === 'audit-open' && pointInRect(rect, point.x, point.y));
+    action = audit ? { kind: 'ui', screen: 'audit' } : { kind: 'ui', screen: 'room' };
+  } else if (screen === 'audit') {
+    const back = auditButtonRects().find((rect) => rect.id === 'audit-back' && pointInRect(rect, point.x, point.y));
+    action = { kind: 'ui', screen: back ? 'room' : 'audit' };
   }
   handleAction(action);
 }
@@ -151,7 +156,8 @@ function onKey(event) {
 
 function draw() {
   const hud = readHud(state);
-  if (screen === 'map') drawChamberMapPanel(context, state, hud);
+  if (screen === 'audit') drawAuditPanel(context, state, hud);
+  else if (screen === 'map') drawChamberMapPanel(context, state, hud);
   else if (screen === 'journal') drawClueJournalPanel(context, state, hud);
   else if (screen === 'closeup') drawCloseUpPanel(context, state, hud, clockSeconds, hoveredId);
   else {

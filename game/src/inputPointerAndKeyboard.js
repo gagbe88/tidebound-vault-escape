@@ -75,6 +75,7 @@ export function actionForKey(state, screen, key) {
   if (key === 'Escape') return { kind: 'ui', screen: screen === 'room' ? 'room' : 'room' };
   if (key === 'm' || key === 'M') return { kind: 'ui', screen: screen === 'map' ? 'room' : 'map' };
   if (key === 'j' || key === 'J') return { kind: 'ui', screen: screen === 'journal' ? 'room' : 'journal' };
+  if (key === 'a' || key === 'A') return { kind: 'ui', screen: screen === 'audit' ? 'room' : 'audit' };
   if (key === 'h' || key === 'H') return { kind: 'hint' };
   if (screen === 'closeup') {
     if (key >= '0' && key <= '9') return { kind: 'keypad-digit', digit: Number(key) };
