@@ -1,0 +1,7 @@
+# The Tidebound Vault
+
+[![make.fun contest](https://make.fun/badge/best-escape-room-game-20261221-1600.svg)](https://make.fun/bounty/best-escape-room-game-20261221-1600)
+[![contest rank](https://make.fun/badge/best-escape-room-game-20261221-1600/gagbe88/tidebound-vault-escape/rank.svg)](https://make.fun/bounty/best-escape-room-game-20261221-1600)
+[![contest reward](https://make.fun/badge/best-escape-room-game-20261221-1600/gagbe88/tidebound-vault-escape/reward.svg)](https://make.fun/bounty/best-escape-room-game-20261221-1600)
+
+An entry in make.fun's best escape room game contest, slug best-escape-room-game-20261221-1600. The game is one bright flooding vault drawn on a canvas: a brass door with three locks at its centre, a keypad, a tumbler dial, a chain winch, a salt scrawl that only a UV torch reads, shelves of tools, a clue bottle riding the water and an inventory bar under it all. Every escape is generated from a seed into twelve chambers, twenty four tide heights and twelve lock orders, which multiply to three thousand four hundred and fifty six distinct rooms, and the tide climbs one notch with every lock, so the order you open them in is the puzzle. The campaign data is real arrays in the source: forty eight mechanisms, a hundred and forty four clue cards, thirty six tools, nine endings and three difficulty tides, all of it shown in the HUD and the map and journal panels. The four screenshots are renders of the game's own code in headless Chrome, and the source is split into one file per job, named for what it does.
