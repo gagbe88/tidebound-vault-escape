@@ -6,11 +6,8 @@
  * @typedef {{ notch: number, waterlineY: number, label: string, note: string, floods: string }} TideHeight
  */
 
-/** The room is drawn in a 1280 by 800 frame; the floor plank sits at y 700. */
 export const FLOOR_LINE_Y = 700;
 
-/** The waterline of each notch, top of the table being the dry floor and the last being the hatch. */
-/** @type {TideHeight[]} */
 export const TIDE_HEIGHTS = [
   { notch: 1, waterlineY: 700, label: 'Notch 1 · dry stone', note: 'The grate ticks and nothing more.', floods: 'nothing yet' },
   { notch: 2, waterlineY: 682, label: 'Notch 2 · a film of water', note: 'A skin of water crosses the floor planks.', floods: 'the floor crate rim' },
@@ -38,42 +35,34 @@ export const TIDE_HEIGHTS = [
   { notch: 24, waterlineY: 286, label: 'Notch 24 · the vault is full', note: 'The vault is full and the hatch is lost.', floods: 'the hatch' },
 ];
 
-/** How many notches the room can take before it is full. */
 export const NOTCH_COUNT = TIDE_HEIGHTS.length;
 
-/** The final notch: reaching it ends the escape as a drowning. */
 export const FULL_NOTCH = NOTCH_COUNT;
 
-/** The table row for a notch, clamped so a surge past the top reports the full room. */
 export function tideHeightAt(notch) {
   const index = Math.min(NOTCH_COUNT, Math.max(1, Math.round(notch))) - 1;
   return TIDE_HEIGHTS[index];
 }
 
-/** The waterline in room pixels for a notch. */
 export function waterlineForNotch(notch) {
   return tideHeightAt(notch).waterlineY;
 }
 
-/** True when a surface drawn at `surfaceY` is under water at this notch. */
 export function isSurfaceFlooded(notch, surfaceY) {
   return surfaceY > waterlineForNotch(notch);
 }
 
-/** How full the room reads, from 0 to 1, for the gauge needle. */
 export function tideFillFraction(notch) {
   const first = TIDE_HEIGHTS[0].waterlineY;
   const last = TIDE_HEIGHTS[NOTCH_COUNT - 1].waterlineY;
   return (first - waterlineForNotch(notch)) / (first - last);
 }
 
-/** A gauge caption such as "7 of 24 · knee deep". */
 export function tideGaugeCaption(notch) {
   const height = tideHeightAt(notch);
   return `${height.notch} of ${NOTCH_COUNT} · ${height.label.split('· ')[1]}`;
 }
 
-/** The clue bottle that drifts in at a notch, or null when this notch brings none. */
 export function floatingBottleArrival(notch) {
   if (notch < 3 || notch > 22) return null;
   return { notch, clueSlot: (notch * 7 + 3) % 144 };

@@ -13,19 +13,14 @@ import { scrawlGlowStrength, scrawlGlowLines } from './uvTorchWallWriting.js';
 import { mechanismForLock, scrawlForChamber } from './mechanisms48PuzzleParts.js';
 import { LOCK_KEYPAD, LOCK_DIAL, LOCK_HOIST } from './lockOrders12RotatingSequence.js';
 
-/** The keypad's big buttons. */
 const KEY_GRID = { x: 74, y: 232, width: 100, height: 82, gapX: 10, gapY: 12, columns: 3 };
 
-/** The dial's ring. */
 const DIAL = { x: 640, y: 400, radius: 150 };
 
-/** The UV panel. */
 const UV_PANEL = { x: 856, y: 130, width: 384, height: 520 };
 
-/** The keys of the big keypad, in reading order. */
 const KEY_LABELS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'CLR', '0', 'OK'];
 
-/** Draw the close up for one state. */
 export function drawCloseUpPanel(context, state, hud, clockSeconds, hoveredId) {
   context.save();
   const ground = context.createLinearGradient(0, 0, 0, 800);
@@ -43,7 +38,6 @@ export function drawCloseUpPanel(context, state, hud, clockSeconds, hoveredId) {
   context.restore();
 }
 
-/** The keypad at full size: display, twelve keys and the two clue halves that fill it. */
 function drawKeypadCloseUp(context, state, hud) {
   const open = state.locks[LOCK_KEYPAD].open;
   context.save();
@@ -68,7 +62,6 @@ function drawKeypadCloseUp(context, state, hud) {
   context.restore();
 }
 
-/** One key rectangle on the big keypad, by its position in reading order. */
 export function keypadKeyRect(index) {
   const column = index % KEY_GRID.columns;
   const row = Math.floor(index / KEY_GRID.columns);
@@ -81,7 +74,6 @@ export function keypadKeyRect(index) {
   };
 }
 
-/** The dial at full size: twenty numbers round a brass ring, a needle and three tumbler slots. */
 function drawDialCloseUp(context, state, hud, clockSeconds) {
   const open = state.locks[LOCK_DIAL].open;
   context.save();
@@ -126,7 +118,6 @@ function drawDialCloseUp(context, state, hud, clockSeconds) {
   context.restore();
 }
 
-/** The UV wall panel: the salt scrawl under the torch, with the digits glowing large. */
 function drawUvCloseUp(context, state, hud, clockSeconds) {
   const scrawl = scrawlForChamber(state.chamber.id);
   const glow = scrawlGlowStrength(state.uvRevealed, clockSeconds);
@@ -179,7 +170,6 @@ function drawUvCloseUp(context, state, hud, clockSeconds) {
   context.restore();
 }
 
-/** The footer: the way back, the submit keys and the hint. */
 function drawCloseUpFooter(context, state, hud, hoveredId) {
   context.save();
   const buttons = [
@@ -198,7 +188,6 @@ function drawCloseUpFooter(context, state, hud, hoveredId) {
   context.restore();
 }
 
-/** Every clickable rectangle in the close up. */
 export function closeUpRects(state) {
   const rects = [];
   KEY_LABELS.forEach((label, index) => {
@@ -212,7 +201,6 @@ export function closeUpRects(state) {
   return rects;
 }
 
-/** The dial number under a point, or null when the point is not on the ring. */
 export function dialNumberAtPoint(state, px, py) {
   const dx = px - DIAL.x;
   const dy = py - DIAL.y;

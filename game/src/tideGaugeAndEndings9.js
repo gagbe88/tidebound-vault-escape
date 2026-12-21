@@ -2,7 +2,6 @@
 // water per lock opened, two for a lock opened out of order, and the room is full at notch 24. The
 // endings are decided from the state the escape really reached, never chosen by the player.
 
-/** The three difficulty tides, each a different starting notch and a different patience. */
 export const DIFFICULTY_TIDES = [
   {
     id: 'slack-water',
@@ -36,10 +35,8 @@ export const DIFFICULTY_TIDES = [
   },
 ];
 
-/** How many difficulty tides the vault offers. */
 export const DIFFICULTY_COUNT = DIFFICULTY_TIDES.length;
 
-/** The nine endings: four ways out and five ways to stay. */
 export const ENDINGS = [
   {
     id: 'sunrise-through-the-hatch',
@@ -106,10 +103,8 @@ export const ENDINGS = [
   },
 ];
 
-/** How many endings the vault can reach. */
 export const ENDING_COUNT = ENDINGS.length;
 
-/** The medals, best first, each with the score it needs. */
 export const MEDALS = [
   { id: 'gold', name: 'Gold Medal', minScore: 2200, colour: '#f6c85f' },
   { id: 'silver', name: 'Silver Medal', minScore: 1600, colour: '#cfd8dc' },
@@ -117,17 +112,14 @@ export const MEDALS = [
   { id: 'none', name: 'No Medal', minScore: -Infinity, colour: '#7d8a8c' },
 ];
 
-/** The difficulty by id, falling back to the middle tide. */
 export function difficultyById(id) {
   return DIFFICULTY_TIDES.find((tide) => tide.id === id) ?? DIFFICULTY_TIDES[1];
 }
 
-/** The medal a score earns. */
 export function medalForScore(score) {
   return MEDALS.find((medal) => score >= medal.minScore) ?? MEDALS[MEDALS.length - 1];
 }
 
-/** The ending with a given id. */
 export function endingById(id) {
   return ENDINGS.find((ending) => ending.id === id) ?? ENDINGS[0];
 }
@@ -150,13 +142,11 @@ export function chooseEnding(state) {
   return endingById('sunrise-through-the-hatch');
 }
 
-/** The score for an escape that got out, from locks, clues, tide, time and hints. */
 export function escapeScore(state) {
   const timeBonus = Math.max(0, Math.round(state.secondsLeft / 6));
   return Math.max(0, state.score + 260 * state.locksOpen + 40 * state.cluesFound.length + timeBonus);
 }
 
-/** A gauge reading for the HUD, such as "TIDE 7 of 24 · 29 percent". */
 export function gaugeReadout(notch) {
   return `TIDE ${notch} / 24 · ${Math.round((notch / 24) * 100)}%`;
 }

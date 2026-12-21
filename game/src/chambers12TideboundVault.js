@@ -2,9 +2,6 @@
 // chamber decides the wall colour, the props on the shelves and which four mechanisms the door
 // carries. The room drawn on screen is a chamber's own room, never a generic one.
 
-/** @typedef {{ id: string, name: string, ordinal: number, wallTop: string, wallLow: string, brass: string, sea: string, motif: string, motto: string }} Chamber */
-
-/** @type {Chamber[]} */
 export const CHAMBERS = [
   {
     id: 'cistern-gallery',
@@ -140,26 +137,21 @@ export const CHAMBERS = [
   },
 ];
 
-/** How many chambers the vault holds. The escape counter multiplies this with tides and orders. */
 export const CHAMBER_COUNT = CHAMBERS.length;
 
-/** The chamber at a zero based position, wrapping so a generator can never fall off the list. */
 export function chamberAt(position) {
   const index = ((position % CHAMBER_COUNT) + CHAMBER_COUNT) % CHAMBER_COUNT;
   return CHAMBERS[index];
 }
 
-/** The chamber by its stable id, or the first chamber when a saved seed names an unknown one. */
 export function chamberById(id) {
   return CHAMBERS.find((chamber) => chamber.id === id) ?? CHAMBERS[0];
 }
 
-/** A short label for the HUD plate, with the ordinal kept so the counter reads as a real list. */
 export function chamberPlateLabel(chamber) {
   return `CHAMBER ${String(chamber.ordinal).padStart(2, '0')} OF ${CHAMBER_COUNT} · ${chamber.name.toUpperCase()}`;
 }
 
-/** The four mechanisms a chamber owns, given the full mechanism list, in a stable order. */
 export function mechanismsOfChamber(chamberId, mechanisms) {
   return mechanisms.filter((mechanism) => mechanism.chamberId === chamberId);
 }

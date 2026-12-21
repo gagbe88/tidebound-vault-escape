@@ -7,7 +7,6 @@ import { CHAMBERS } from './chambers12TideboundVault.js';
 import { isSurfaceFlooded } from './tideHeights24FloodingRoom.js';
 import { keypadCodeFor, dialComboFor, hoistPullsFor } from './mechanisms48PuzzleParts.js';
 
-/** Where a clue card sits in the room, with the pixel height the tide has to reach to drown it. */
 export const CLUE_PLACEMENTS = {
   'sea painting': { surfaceY: 300, floatable: false, hint: 'paint daubed on the sea painting' },
   'salt ledger': { surfaceY: 430, floatable: false, hint: 'ink gone brown in the salt ledger' },
@@ -25,7 +24,6 @@ export const CLUE_PLACEMENTS = {
   'desk blotter': { surfaceY: 500, floatable: false, hint: 'written backwards on the desk blotter' },
 };
 
-/** The four essential cards of a chamber, one per mechanism, each on a placement that suits it. */
 const ESSENTIAL_PLACEMENTS = {
   keypad: 'sea painting',
   dial: 'salt ledger',
@@ -33,7 +31,6 @@ const ESSENTIAL_PLACEMENTS = {
   scrawl: 'wall scrawl',
 };
 
-/** The eight scenery cards of a chamber, low ones first so the tide can take them early. */
 const DECOY_PLACEMENTS = [
   'crate lid',
   'bottle',
@@ -45,7 +42,6 @@ const DECOY_PLACEMENTS = [
   'porthole rim',
 ];
 
-/** The decoy lines, each a small piece of vault business with a number in it that opens nothing. */
 const DECOY_LINES = [
   (ordinal, slot) => `Salt casks counted ${ordinal * 3 + slot} on the ledger page, all empty.`,
   (ordinal, slot) => `A tide mark at ${2 + ((ordinal + slot) % 5)} hands, older than the door.`,
@@ -57,7 +53,6 @@ const DECOY_LINES = [
   (ordinal, slot) => `Someone scratched a tally of ${(ordinal * 11 + slot) % 40 + 4} days below the waterline.`,
 ];
 
-/** Build the hundred and forty four cards. */
 function buildClues() {
   const cards = [];
   for (const chamber of CHAMBERS) {
@@ -138,39 +133,31 @@ function buildClues() {
   return cards;
 }
 
-/** All hundred and forty four clue cards, chamber by chamber. */
 export const CLUES = buildClues();
 
-/** How many clue cards are hidden in plain sight. */
 export const CLUE_COUNT = CLUES.length;
 
-/** The twelve cards of one chamber. */
 export function cluesForChamber(chamberId) {
   return CLUES.filter((clue) => clue.chamberId === chamberId);
 }
 
-/** The four cards that teach a chamber's mechanisms. */
 export function essentialCluesForChamber(chamberId) {
   return CLUES.filter((clue) => clue.chamberId === chamberId && clue.essential);
 }
 
-/** The card with a given id, or null. */
 export function clueById(id) {
   return CLUES.find((clue) => clue.id === id) ?? null;
 }
 
-/** The card that teaches one part of a chamber's puzzle. */
 export function clueTeaching(chamberId, part) {
   return CLUES.find((clue) => clue.chamberId === chamberId && clue.teaches === part) ?? null;
 }
 
-/** True when the water has not yet reached a card, or when the card floats. */
 export function isClueReachable(clue, notch) {
   if (clue.floatable) return true;
   return !isSurfaceFlooded(notch, clue.surfaceY);
 }
 
-/** Why a card cannot be read, for the message line. */
 export function floodedClueLine(clue, notch) {
   return `${clue.title} is under the tide at notch ${notch}. A floating bottle may carry it back.`;
 }

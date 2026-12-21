@@ -41,7 +41,6 @@ import { hatchBlockedReason, hatchReady, hatchObjectiveLine, HATCH_LOST_NOTCH } 
 import { buildHint, applyHintCost, nextUnknownPart } from './hintSystemScoreCost.js';
 import { startClock, advanceClock, formatClock, awardLockScore, penaltyForWrongAttempt } from './scoreTimerMedals.js';
 
-/** The room hotspots a player can click, each with the clue placement it can show. */
 export const ROOM_HOTSPOTS = [
   { id: 'sea-painting', placement: 'sea painting', label: 'the sea painting', x: 210, y: 200, w: 170, h: 150 },
   { id: 'salt-ledger', placement: 'salt ledger', label: 'the salt ledger', x: 900, y: 340, w: 200, h: 140 },
@@ -57,17 +56,14 @@ export const ROOM_HOTSPOTS = [
   { id: 'porthole', placement: 'porthole rim', label: 'the porthole rim', x: 80, y: 110, w: 120, h: 120 },
 ];
 
-/** The hotspot with a given id, or null. */
 export function hotspotById(id) {
   return ROOM_HOTSPOTS.find((spot) => spot.id === id) ?? null;
 }
 
-/** The mechanism that owns a lock in this escape. */
 function mechanismOf(state, lockId) {
   return state.locks[lockId].mechanism;
 }
 
-/** Build the starting state of an escape from its number alone. */
 export function createEscapeState(escapeNumber) {
   const escape = generateEscape(escapeNumber);
   const keypadMechanism = mechanismForLock(escape.chamber.id, LOCK_KEYPAD);
@@ -116,7 +112,6 @@ export function createEscapeState(escapeNumber) {
   return state;
 }
 
-/** Push a line onto the room's message strip and its short log. */
 function say(state, message, kind = 'info') {
   state.message = message;
   state.messageKind = kind;
@@ -124,7 +119,6 @@ function say(state, message, kind = 'info') {
   if (state.log.length > 40) state.log.pop();
 }
 
-/** Record the flood a tide rise caused, so the player sees what the water took. */
 function noteFloodedCards(state, previousNotch) {
   const taken = state.escape.clues.filter(
     (clue) => !clue.floatable && clue.surfaceY > waterlineForNotch(previousNotch) && clue.surfaceY <= waterlineForNotch(state.notch),
@@ -136,7 +130,6 @@ function noteFloodedCards(state, previousNotch) {
   return taken;
 }
 
-/** Let a bottle clue drift into reach when this notch brings one. */
 function noteFloatingBottle(state) {
   const arrival = floatingBottleArrival(state.notch);
   if (!arrival) return null;
@@ -147,7 +140,6 @@ function noteFloatingBottle(state) {
   return bottleClue;
 }
 
-/** Raise the tide by whole notches and let the water do what water does. */
 export function raiseTide(state, notches, reason) {
   const previous = state.notch;
   state.notch = Math.min(FULL_NOTCH, state.notch + Math.max(1, notches));
@@ -162,7 +154,6 @@ export function raiseTide(state, notches, reason) {
   return state.notch;
 }
 
-/** Read a clue card into the journal, if the water has not taken it. */
 function revealClue(state, clue, via = 'read') {
   if (!clue) return { ok: false, message: 'There is nothing to read there.' };
   if (state.cluesFound.includes(clue.id)) {
@@ -179,12 +170,10 @@ function revealClue(state, clue, via = 'read') {
   return { ok: true, message: clue.text, clue };
 }
 
-/** The clue in this escape that sits on a given placement. */
 function clueOnPlacement(state, placement) {
   return state.escape.clues.find((clue) => clue.placement === placement) ?? null;
 }
 
-/** Open a door lock, charging the tide one notch in order and more out of order. */
 function openLock(state, lockId) {
   const lock = state.locks[lockId];
   if (lock.open) return { ok: false, message: `The ${LOCK_NAMES[lockId]} is already open.` };
@@ -202,7 +191,6 @@ function openLock(state, lockId) {
   return { ok: true, inOrder, points, message: state.message };
 }
 
-/** A wrong attempt costs score and pushes the water up by the difficulty's surge. */
 function chargeWrongAttempt(state, message) {
   state.wrongAttempts += 1;
   penaltyForWrongAttempt(state);
@@ -214,7 +202,6 @@ function chargeWrongAttempt(state, message) {
   return { ok: false, message: state.message };
 }
 
-/** Finish the escape with an ending and the score it earned. */
 export function finishEscape(state, endingId) {
   if (state.finished) return state.ending;
   state.endingId = endingId;
@@ -227,7 +214,6 @@ export function finishEscape(state, endingId) {
   return ending;
 }
 
-/** Click something in the room. The wall scrawl uses the torch by itself when one is in hand. */
 export function inspectTarget(state, targetId) {
   if (state.finished) return { ok: false, message: 'The room is over. Start another escape.' };
   const spot = hotspotById(targetId);
@@ -255,7 +241,6 @@ export function inspectTarget(state, targetId) {
   return result;
 }
 
-/** Lift a tool from its shelf, if the tide has not taken the shelf. */
 export function takeTool(state, toolId) {
   if (state.finished) return { ok: false, message: 'The room is over.' };
   const tool = toolById(toolId);
@@ -273,7 +258,6 @@ export function takeTool(state, toolId) {
   return { ok: true, tool, message: state.message };
 }
 
-/** Use a tool on a part of the room. */
 export function useToolOn(state, toolId, targetId) {
   if (state.finished) return { ok: false, message: 'The room is over.' };
   const tool = state.inventory.find((held) => held.id === toolId);
@@ -318,26 +302,22 @@ export function useToolOn(state, toolId, targetId) {
   return { ok: false, message: 'That tool does not answer here.' };
 }
 
-/** Punch a digit on the brass keypad. */
 export function pressKey(state, digit) {
   if (state.locks[LOCK_KEYPAD].open) return { ok: false, message: 'The keypad is already open.' };
   pressKeypadDigit(state.keypadEntry, digit);
   return { ok: true, message: `Keypad reads ${keypadDisplayCode(state.keypadEntry)}.` };
 }
 
-/** Wipe the keypad. */
 export function clearKeypad(state) {
   clearKeypadEntry(state.keypadEntry);
   return { ok: true, message: 'The keypad is wiped clean.' };
 }
 
-/** Backspace one keypad digit. */
 export function backspaceKey(state) {
   backspaceKeypadEntry(state.keypadEntry);
   return { ok: true, message: `Keypad reads ${keypadDisplayCode(state.keypadEntry)}.` };
 }
 
-/** Submit the cipher. */
 export function submitKeypad(state) {
   if (state.finished) return { ok: false, message: 'The room is over.' };
   if (state.locks[LOCK_KEYPAD].open) return { ok: false, message: 'The cipher box is already open.' };
@@ -356,20 +336,17 @@ export function submitKeypad(state) {
   return { ok: true, message: state.message, opened };
 }
 
-/** Turn the dial to a number. */
 export function turnDial(state, number) {
   if (state.locks[LOCK_DIAL].open) return { ok: false, message: 'The dial safe is already open.' };
   turnDialToNumber(state.dialState, number);
   return { ok: true, message: `The dial reads ${dialReadout(state.dialState)}.` };
 }
 
-/** Start the dial ring over. */
 export function resetDialState(state) {
   resetDial(state.dialState);
   return { ok: true, message: 'The dial ring is back at zero.' };
 }
 
-/** Submit the dial combination. */
 export function submitDial(state) {
   if (state.finished) return { ok: false, message: 'The room is over.' };
   if (state.locks[LOCK_DIAL].open) return { ok: false, message: 'The dial safe is already open.' };
@@ -388,7 +365,6 @@ export function submitDial(state) {
   return { ok: true, message: state.message, opened };
 }
 
-/** Pull the chain hoist once. */
 export function pullChain(state) {
   if (state.finished) return { ok: false, message: 'The room is over.' };
   if (state.locks[LOCK_HOIST].open) return { ok: false, message: 'The winch is already wound up.' };
@@ -402,7 +378,6 @@ export function pullChain(state) {
   return { ok: result.ok, message: state.message };
 }
 
-/** Turn the final hatch wheel. */
 export function openHatch(state) {
   if (state.finished) return { ok: false, message: 'The room is over.' };
   const blocked = hatchBlockedReason(state);
@@ -419,7 +394,6 @@ export function openHatch(state) {
   return { ok: true, ending, message: state.message };
 }
 
-/** Buy a hint with score. */
 export function askHint(state) {
   if (state.finished) return { ok: false, message: 'The room is over.' };
   const hint = buildHint(state);
@@ -442,7 +416,6 @@ export function askHint(state) {
   return { ok: true, hint, message: state.message };
 }
 
-/** Move the clock on by real seconds. */
 export function tickClock(state, seconds) {
   if (state.finished) return { ok: false, message: 'The room is over.' };
   advanceClock(state, seconds);
@@ -453,7 +426,6 @@ export function tickClock(state, seconds) {
   return { ok: true, message: formatClock(state.secondsLeft) };
 }
 
-/** The single door every action comes through. */
 export function applyAction(state, action) {
   switch (action.kind) {
     case 'inspect':
@@ -489,7 +461,6 @@ export function applyAction(state, action) {
   }
 }
 
-/** The objective line for the top of the screen. */
 export function objectiveLine(state) {
   if (state.finished && state.ending) return `${state.ending.name}. ${state.ending.line}`;
   if (state.locksOpen < 3) {
@@ -498,7 +469,6 @@ export function objectiveLine(state) {
   return hatchObjectiveLine(state);
 }
 
-/** Everything the HUD needs, read off the state in one place. */
 export function readHud(state) {
   return {
     escapePlate: state.escape.seedPlate,
@@ -546,7 +516,6 @@ export function readHud(state) {
   };
 }
 
-/** A fresh state on the next escape number, so a lost room always leads somewhere new. */
 export function restartEscape(state) {
   return createEscapeState(nextEscapeNumber(state.escape.number));
 }

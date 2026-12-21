@@ -5,10 +5,8 @@
 import { createEscapeState, applyAction } from './roomSimulationStateMachine.js';
 import { LOCK_KEYPAD, LOCK_DIAL, LOCK_HOIST } from './lockOrders12RotatingSequence.js';
 
-/** The names a screenshot can ask for, which are also the ?shot= values. */
 export const SCREENSHOT_NAMES = ['cover', 'keypad', 'map', 'journal'];
 
-/** Press a run of keypad digits from the mechanism's own answer. */
 function pressCipher(state, count) {
   const answer = state.locks[LOCK_KEYPAD].mechanism.answer;
   const actions = [];
@@ -16,7 +14,6 @@ function pressCipher(state, count) {
   return actions;
 }
 
-/** Turn a run of dial numbers from the mechanism's own combination. */
 function turnCombo(state, count) {
   const combo = state.locks[LOCK_DIAL].mechanism.answer;
   const actions = [];
@@ -24,12 +21,10 @@ function turnCombo(state, count) {
   return actions;
 }
 
-/** The tool of a kind in the current chamber, or null. */
 function toolOfKind(state, kind) {
   return state.escape.tools.find((tool) => tool.kind === kind) ?? null;
 }
 
-/** Play the cover forward: three tools lifted, four cards read and the cipher box open. */
 function stageCover(state) {
   const actions = [];
   const torch = toolOfKind(state, 'uv-torch');
@@ -49,7 +44,6 @@ function stageCover(state) {
   return actions;
 }
 
-/** Play the close up forward: the cipher half known, the ring part turned, the scrawl read. */
 function stageKeypad(state) {
   const actions = [];
   const torch = toolOfKind(state, 'uv-torch');
@@ -65,7 +59,6 @@ function stageKeypad(state) {
   return actions;
 }
 
-/** Play the journal forward: every card of this chamber read and all three tools lifted. */
 function stageJournal(state) {
   const actions = [];
   const torch = toolOfKind(state, 'uv-torch');
@@ -81,7 +74,6 @@ function stageJournal(state) {
   return actions;
 }
 
-/** The map needs a room that has been walked a little, so the counter reads mid game. */
 function stageMap(state) {
   const actions = [];
   const torch = toolOfKind(state, 'uv-torch');
@@ -93,7 +85,6 @@ function stageMap(state) {
   return actions;
 }
 
-/** The four plans: which escape, which screen, how much clock is left and where the pointer sits. */
 export const SCREENSHOT_PLANS = {
   cover: { escapeNumber: 37, screen: 'room', secondsLeft: 686, clockSeconds: 12.4, hoveredId: 'sea-painting', stage: stageCover },
   keypad: { escapeNumber: 37, screen: 'closeup', secondsLeft: 612, clockSeconds: 8.2, hoveredId: 'closeup-key-OK', stage: stageKeypad },
@@ -101,7 +92,6 @@ export const SCREENSHOT_PLANS = {
   journal: { escapeNumber: 37, screen: 'journal', secondsLeft: 566, clockSeconds: 9.7, hoveredId: null, stage: stageJournal },
 };
 
-/** Build the state a screenshot needs by playing the plan through the real state machine. */
 export function buildScreenshotState(name) {
   const plan = SCREENSHOT_PLANS[name] ?? SCREENSHOT_PLANS.cover;
   const state = createEscapeState(plan.escapeNumber);

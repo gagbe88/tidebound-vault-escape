@@ -8,22 +8,18 @@ import { closeUpRects, dialNumberAtPoint } from './vaultDoorCloseUp.js';
 import { isToolReachable } from './inventory36Tools.js';
 import { holdsMagnet } from './floodedGrateDrain.js';
 
-/** True when a point is inside a rectangle. */
 export function pointInRect(rect, x, y) {
   return x >= rect.x && x <= rect.x + rect.w && y >= rect.y && y <= rect.y + rect.h;
 }
 
-/** The rectangle under a point, or null. */
 export function rectAt(rects, x, y) {
   return rects.find((rect) => pointInRect(rect, x, y)) ?? null;
 }
 
-/** The first tool on a shelf the tide has not taken, or null. */
 export function nextLiftableTool(state) {
   return state.escape.tools.find((tool) => !state.toolsTaken.includes(tool.id) && isToolReachable(tool, state.notch)) ?? null;
 }
 
-/** What a click in the room means, as an action or a screen change. */
 export function actionForRoomPoint(state, x, y) {
   const hit = rectAt(roomHotspotRects(state), x, y);
   if (!hit) return null;
@@ -41,7 +37,6 @@ export function actionForRoomPoint(state, x, y) {
   return { kind: 'inspect', targetId: hit.id };
 }
 
-/** What a click on the bottom bar means: a button, a tool slot or nothing. */
 export function actionForHudPoint(state, x, y) {
   const button = rectAt(hudButtonRects(), x, y);
   if (button) {
@@ -61,7 +56,6 @@ export function actionForHudPoint(state, x, y) {
   return null;
 }
 
-/** What a click in the close up means: a key, the dial ring or a footer button. */
 export function actionForCloseUpPoint(state, x, y) {
   const number = dialNumberAtPoint(state, x, y);
   if (number !== null) return { kind: 'dial-turn', number };
@@ -77,7 +71,6 @@ export function actionForCloseUpPoint(state, x, y) {
   return null;
 }
 
-/** What a key press means in a given screen. */
 export function actionForKey(state, screen, key) {
   if (key === 'Escape') return { kind: 'ui', screen: screen === 'room' ? 'room' : 'room' };
   if (key === 'm' || key === 'M') return { kind: 'ui', screen: screen === 'map' ? 'room' : 'map' };
@@ -94,14 +87,12 @@ export function actionForKey(state, screen, key) {
   return null;
 }
 
-/** The next number the arrow keys would turn the dial to. */
 export function nextDialNumber(state, step) {
   const current = state.dialState.numbers[state.dialState.numbers.length - 1] ?? 0;
   const next = ((current + step - 1 + 20) % 20) + 1;
   return next;
 }
 
-/** A hint of what the pointer is over, for the cursor and the hover ring. */
 export function hoverIdForPoint(state, screen, x, y) {
   if (screen === 'room') {
     const hit = rectAt(roomHotspotRects(state), x, y);
@@ -119,12 +110,10 @@ export function hoverIdForPoint(state, screen, x, y) {
   return null;
 }
 
-/** True when the point is on the inventory bar, so a room click cannot fall through it. */
 export function isOnInventoryBar(y) {
   return y >= 700;
 }
 
-/** True when a click would pick up a tool the magnet can use, for the cursor hint. */
 export function shelfHasMagnetWork(state) {
   return holdsMagnet(state.inventory);
 }

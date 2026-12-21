@@ -2,12 +2,21 @@
 // the pointer and keyboard that drive it. Every click becomes an action on the state machine, and
 // every frame redraws the room or the panel that state is showing.
 
+import { CHAMBER_COUNT } from './chambers12TideboundVault.js';
+import { NOTCH_COUNT } from './tideHeights24FloodingRoom.js';
+import { LOCK_ORDER_COUNT } from './lockOrders12RotatingSequence.js';
+import { MECHANISM_COUNT } from './mechanisms48PuzzleParts.js';
+import { CLUE_COUNT } from './clues144InPlainSight.js';
+import { TOOL_COUNT } from './inventory36Tools.js';
+import { ENDING_COUNT, DIFFICULTY_COUNT } from './tideGaugeAndEndings9.js';
+import { TOTAL_ESCAPES } from './escapeGenerator3456SeededEscapes.js';
 import { STAGE } from './artPaletteBrassTeal.js';
 import { createEscapeState, applyAction, readHud, restartEscape } from './roomSimulationStateMachine.js';
-import { drawRoomScene } from './roomSceneRenderer.js';
-import { drawHud } from './interfaceHudOverlay.js';
 import { drawChamberMapPanel, drawClueJournalPanel, drawEndingOverlay, endingButtonRects } from './panelsChamberMapAndJournal.js';
 import { drawCloseUpPanel } from './vaultDoorCloseUp.js';
+import { drawHud } from './interfaceHudOverlay.js';
+import { createSoundEngine } from './soundWebAudioChimes.js';
+import { buildScreenshotState } from './screenshotDirector.js';
 import {
   actionForRoomPoint,
   actionForHudPoint,
@@ -16,8 +25,7 @@ import {
   hoverIdForPoint,
   pointInRect,
 } from './inputPointerAndKeyboard.js';
-import { createSoundEngine } from './soundWebAudioChimes.js';
-import { buildScreenshotState } from './screenshotDirector.js';
+import { drawRoomScene } from './roomSceneRenderer.js';
 
 const canvas = document.getElementById('vault');
 const context = canvas.getContext('2d', { alpha: false });
@@ -34,7 +42,6 @@ const frozen = Boolean(stagedShot);
 const sound = createSoundEngine();
 let lastFrame = 0;
 
-/** Fit the 1280 by 800 stage into the window without distorting it. */
 function fitCanvas() {
   const ratio = Math.min(2, window.devicePixelRatio || 1);
   const scale = Math.min(window.innerWidth / STAGE.width, window.innerHeight / STAGE.height);
@@ -46,7 +53,6 @@ function fitCanvas() {
   context.imageSmoothingEnabled = true;
 }
 
-/** A pointer position in the stage's own coordinates. */
 function stagePoint(event) {
   const rect = canvas.getBoundingClientRect();
   return {
@@ -55,13 +61,11 @@ function stagePoint(event) {
   };
 }
 
-/** Change screen, which is all the UI actions do. */
 function setScreen(next) {
   if (next === 'closeup' || next === 'room' || next === 'map' || next === 'journal') screen = next;
   announce();
 }
 
-/** Run one action and keep the sound and the status line in step. */
 function handleAction(action) {
   if (!action) return null;
   if (action.kind === 'ui') {
@@ -91,7 +95,6 @@ function handleAction(action) {
   return result;
 }
 
-/** Start a fresh escape, one number on from this one. */
 function restart() {
   state = restartEscape(state);
   screen = 'room';
@@ -100,13 +103,11 @@ function restart() {
   announce();
 }
 
-/** Tell a screen reader what the room just said. */
 function announce() {
   const hud = readHud(state);
   statusLine.textContent = `${hud.chamberLabel}. ${hud.objective} ${hud.message}`;
 }
 
-/** One click, routed by the screen it lands on. */
 function onClick(event) {
   if (frozen) return;
   const point = stagePoint(event);
@@ -127,7 +128,6 @@ function onClick(event) {
   handleAction(action);
 }
 
-/** The pointer moving, which only changes the hover ring. */
 function onMove(event) {
   if (frozen) return;
   const point = stagePoint(event);
@@ -135,7 +135,6 @@ function onMove(event) {
   canvas.style.cursor = hoveredId ? 'pointer' : 'default';
 }
 
-/** Keys: the screen shortcuts, the keypad digits and the dial arrows. */
 function onKey(event) {
   if (frozen) return;
   const key = event.key;
@@ -150,7 +149,6 @@ function onKey(event) {
   }
 }
 
-/** Draw whatever screen the game is on. */
 function draw() {
   const hud = readHud(state);
   if (screen === 'map') drawChamberMapPanel(context, state, hud);
@@ -163,7 +161,6 @@ function draw() {
   }
 }
 
-/** The frame loop: the clock moves, the room ticks, the frame is drawn. */
 function frame(now) {
   const dt = lastFrame === 0 ? 0 : Math.min(0.05, (now - lastFrame) / 1000);
   lastFrame = now;
@@ -179,6 +176,12 @@ function frame(now) {
   draw();
   window.requestAnimationFrame(frame);
 }
+
+console.log(
+  `The Tidebound Vault: ${CHAMBER_COUNT} chambers, ${NOTCH_COUNT} tide heights, ${LOCK_ORDER_COUNT} lock orders, ` +
+    `${MECHANISM_COUNT} mechanisms, ${CLUE_COUNT} clue cards, ${TOOL_COUNT} tools, ${DIFFICULTY_COUNT} difficulty tides, ` +
+    `${ENDING_COUNT} endings and ${TOTAL_ESCAPES} distinct escapes.`,
+);
 
 fitCanvas();
 window.addEventListener('resize', fitCanvas);

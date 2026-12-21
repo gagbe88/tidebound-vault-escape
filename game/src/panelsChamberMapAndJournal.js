@@ -20,13 +20,10 @@ import { TOOLS } from './inventory36Tools.js';
 import { ENDINGS, DIFFICULTY_TIDES, MEDALS } from './tideGaugeAndEndings9.js';
 import { ESCAPE_AXES, TOTAL_ESCAPES, ESCAPES_PER_CHAMBER, escapeNumberFor, chamberRosterWithEscapeCounts } from './escapeGenerator3456SeededEscapes.js';
 
-/** The map's card grid. */
 const MAP_CARD = { width: 292, height: 150, gapX: 12, gapY: 14, startX: 38, startY: 152 };
 
-/** The journal's tool grid. */
 const TOOL_CELL = { width: 100, height: 84, gapX: 4, gapY: 4, startX: 40, startY: 122 };
 
-/** Draw the chamber map: twelve rooms, their escapes, and the counter that holds them all. */
 export function drawChamberMapPanel(context, state, hud) {
   context.save();
   drawPanelBackdrop(context);
@@ -60,7 +57,6 @@ export function drawChamberMapPanel(context, state, hud) {
   context.restore();
 }
 
-/** The dark teal ground both panels share. */
 function drawPanelBackdrop(context) {
   const ground = context.createLinearGradient(0, 0, 0, 800);
   ground.addColorStop(0, '#0a343c');
@@ -84,7 +80,6 @@ function drawPanelBackdrop(context) {
   context.fillRect(0, 792, 1280, 8);
 }
 
-/** One chamber card: its number, its name, its motif and the escapes it holds. */
 function drawChamberCard(context, row, x, y, state) {
   const current = row.chamber.id === state.chamber.id;
   context.save();
@@ -101,7 +96,6 @@ function drawChamberCard(context, row, x, y, state) {
   context.restore();
 }
 
-/** The map footer: the three difficulty tides and the counts behind the contest. */
 function drawMapFooter(context, state) {
   context.save();
   const y = 646;
@@ -131,7 +125,6 @@ function drawMapFooter(context, state) {
   context.restore();
 }
 
-/** Break a line into as many lines as it needs at a pixel width. */
 function wrapText(context, text, maxWidth) {
   const words = text.split(' ');
   const lines = [];
@@ -149,7 +142,6 @@ function wrapText(context, text, maxWidth) {
   return lines;
 }
 
-/** Draw the clue journal: the thirty six tools on the left, the clues read on the right. */
 export function drawClueJournalPanel(context, state, hud) {
   context.save();
   drawPanelBackdrop(context);
@@ -165,7 +157,6 @@ export function drawClueJournalPanel(context, state, hud) {
   context.restore();
 }
 
-/** The tool grid: every one of the thirty six tools, the ones found lit up. */
 function drawToolGridPanel(context, state) {
   context.save();
   drawPlate(context, 24, 96, 668, 560, 12, 'rgba(10, 52, 58, 0.95)', PALETTE.brassShade, 3);
@@ -191,7 +182,6 @@ function drawToolGridPanel(context, state) {
   context.restore();
 }
 
-/** The clue column: each card read, with its placement and what it taught. */
 function drawClueJournalColumn(context, state) {
   context.save();
   drawPlate(context, 708, 96, 548, 560, 12, 'rgba(10, 52, 58, 0.95)', PALETTE.brassShade, 3);
@@ -215,7 +205,6 @@ function drawClueJournalColumn(context, state) {
   context.restore();
 }
 
-/** The eight cards of this chamber that are still face down, so the journal shows the whole deck. */
 function drawHiddenCardRow(context, state, shown) {
   const hidden = state.escape.clues.filter((clue) => !state.cluesFound.includes(clue.id));
   const baseY = 520;
@@ -241,7 +230,6 @@ function drawHiddenCardRow(context, state, shown) {
   });
 }
 
-/** The strip under the panels: the four mechanisms of this chamber and their answers. */
 function drawMechanismStrip(context, state) {
   context.save();
   const y = 664;
@@ -259,7 +247,6 @@ function drawMechanismStrip(context, state) {
   context.restore();
 }
 
-/** The ending panel: how the escape ended, what it scored and the medal it earned. */
 export function drawEndingOverlay(context, state, hud) {
   const ending = state.ending;
   if (!ending) return;
@@ -316,7 +303,6 @@ export function drawEndingOverlay(context, state, hud) {
   context.restore();
 }
 
-/** The two ending panel buttons, for hit testing. */
 export function endingButtonRects() {
   return [
     { id: 'restart', x: 380, y: 540, w: 240, h: 56 },

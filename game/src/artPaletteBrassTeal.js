@@ -1,10 +1,8 @@
 // The vault's palette and the small drawing helpers every scene shares. Bright warm brass against
 // cold teal water, with the sea outside the portholes doing the same colours a shade deeper.
 
-/** The room is drawn in this logical frame and scaled to the window. */
 export const STAGE = { width: 1280, height: 800 };
 
-/** The palette, named for what it is used for rather than for its hue. */
 export const PALETTE = {
   ink: '#08272c',
   inkSoft: '#0d3a41',
@@ -37,7 +35,6 @@ export const PALETTE = {
   panelEdge: '#c99a4c',
 };
 
-/** The type the game draws with. Only fonts a desktop Chrome already has are named. */
 export const TYPE = {
   display: '700 30px "Trebuchet MS", "Segoe UI", system-ui, sans-serif',
   plate: '700 26px "Trebuchet MS", "Segoe UI", system-ui, sans-serif',
@@ -48,7 +45,6 @@ export const TYPE = {
   monoSmall: '600 18px "Consolas", "DejaVu Sans Mono", monospace',
 };
 
-/** A rounded rectangle path, used by nearly every plate in the game. */
 export function roundedRectPath(context, x, y, width, height, radius) {
   const r = Math.min(radius, width / 2, height / 2);
   context.beginPath();
@@ -60,7 +56,6 @@ export function roundedRectPath(context, x, y, width, height, radius) {
   context.closePath();
 }
 
-/** Fill and stroke a rounded rectangle in one call. */
 export function drawPlate(context, x, y, width, height, radius, fill, stroke, lineWidth = 2) {
   roundedRectPath(context, x, y, width, height, radius);
   if (fill) {
@@ -74,7 +69,6 @@ export function drawPlate(context, x, y, width, height, radius, fill, stroke, li
   }
 }
 
-/** A vertical gradient between two colours over a band. */
 export function verticalGradient(context, yTop, yBottom, colourTop, colourBottom) {
   const gradient = context.createLinearGradient(0, yTop, 0, yBottom);
   gradient.addColorStop(0, colourTop);
@@ -82,7 +76,6 @@ export function verticalGradient(context, yTop, yBottom, colourTop, colourBottom
   return gradient;
 }
 
-/** A warm radial lamp glow, the main source of the room's brightness. */
 export function drawLampGlow(context, x, y, radius, strength = 0.55, colour = '255, 214, 150') {
   const gradient = context.createRadialGradient(x, y, radius * 0.05, x, y, radius);
   gradient.addColorStop(0, `rgba(${colour}, ${strength})`);
@@ -94,7 +87,6 @@ export function drawLampGlow(context, x, y, radius, strength = 0.55, colour = '2
   context.fill();
 }
 
-/** Brass plate with a bevelled edge, the shape every HUD plate uses. */
 export function drawBrassPlate(context, x, y, width, height, radius = 10, glow = 0) {
   const bevel = verticalGradient(context, y, y + height, PALETTE.brassBright, PALETTE.brassDark);
   drawPlate(context, x, y, width, height, radius, bevel, PALETTE.brassShade, 3);
@@ -115,7 +107,6 @@ export function drawBrassPlate(context, x, y, width, height, radius = 10, glow =
   }
 }
 
-/** Text with a dark outline, so a label stays readable over brick, brass or water. */
 export function drawOutlinedText(context, text, x, y, font, fill, align = 'left', outline = 'rgba(4, 24, 28, 0.85)', thickness = 4) {
   context.font = font;
   context.textAlign = align;
@@ -128,7 +119,6 @@ export function drawOutlinedText(context, text, x, y, font, fill, align = 'left'
   context.fillText(text, x, y);
 }
 
-/** A short horizontal rule with a diamond at each end, for plate headings. */
 export function drawRule(context, x, y, width, colour = PALETTE.brass) {
   context.strokeStyle = colour;
   context.lineWidth = 2;
@@ -148,7 +138,6 @@ export function drawRule(context, x, y, width, colour = PALETTE.brass) {
   }
 }
 
-/** A rivet, the room's favourite small detail. */
 export function drawRivet(context, x, y, radius = 4, shade = PALETTE.brassShade) {
   const gradient = context.createRadialGradient(x - radius * 0.35, y - radius * 0.35, radius * 0.2, x, y, radius);
   gradient.addColorStop(0, PALETTE.brassBright);
@@ -159,12 +148,10 @@ export function drawRivet(context, x, y, radius = 4, shade = PALETTE.brassShade)
   context.fill();
 }
 
-/** A row of rivets along a line, so a plate reads as riveted metal. */
 export function drawRivetRow(context, x, y, count, step, radius = 4) {
   for (let index = 0; index < count; index += 1) drawRivet(context, x + index * step, y, radius);
 }
 
-/** Clip a drawing to a rounded rectangle, run the callback, then restore. */
 export function clippedTo(context, x, y, width, height, radius, draw) {
   context.save();
   roundedRectPath(context, x, y, width, height, radius);
@@ -173,13 +160,11 @@ export function clippedTo(context, x, y, width, height, radius, draw) {
   context.restore();
 }
 
-/** A deterministic wobble for small decoration, so the room never looks machine perfect. */
 export function wobble(seed, index) {
   const value = Math.sin(seed * 12.9898 + index * 78.233) * 43758.5453;
   return value - Math.floor(value);
 }
 
-/** Shorten a string until it fits a pixel width, with an ellipsis when it had to be cut. */
 export function fitText(context, text, font, maxWidth) {
   context.font = font;
   if (context.measureText(text).width <= maxWidth) return text;
@@ -188,7 +173,6 @@ export function fitText(context, text, font, maxWidth) {
   return `${cut.trimEnd()}…`;
 }
 
-/** Draw text that is guaranteed to fit its plate, with the same outline as drawOutlinedText. */
 export function drawFittedText(context, text, x, y, font, fill, align, maxWidth, outline = 'rgba(4, 24, 28, 0.85)', thickness = 4) {
   drawOutlinedText(context, fitText(context, text, font, maxWidth), x, y, font, fill, align, outline, thickness);
 }

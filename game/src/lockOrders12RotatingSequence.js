@@ -2,12 +2,10 @@
 // order is part of the puzzle: each order names which lock the room wants first, and a tell painted
 // somewhere in the room lets a careful player work it out instead of trying every lock.
 
-/** The three lock ids on the vault door, used everywhere in the game. */
 export const LOCK_KEYPAD = 'brass-keypad';
 export const LOCK_DIAL = 'tumbler-dial';
 export const LOCK_HOIST = 'chain-hoist';
 
-/** The readable name of each lock. */
 export const LOCK_NAMES = {
   [LOCK_KEYPAD]: 'Brass Keypad',
   [LOCK_DIAL]: 'Tumbler Dial',
@@ -18,7 +16,6 @@ export const LOCK_NAMES = {
  * @typedef {{ id: string, name: string, order: string[], surgeOnWrong: number, tell: string, tellSurface: string, motto: string }} LockOrder
  */
 
-/** @type {LockOrder[]} */
 export const LOCK_ORDERS = [
   {
     id: 'cipher-before-tumblers',
@@ -130,31 +127,25 @@ export const LOCK_ORDERS = [
   },
 ];
 
-/** How many lock orders the vault teaches. */
 export const LOCK_ORDER_COUNT = LOCK_ORDERS.length;
 
-/** The order at a zero based position, wrapping. */
 export function lockOrderAt(position) {
   const index = ((position % LOCK_ORDER_COUNT) + LOCK_ORDER_COUNT) % LOCK_ORDER_COUNT;
   return LOCK_ORDERS[index];
 }
 
-/** The position of a lock in this order, or -1 when it is not one of the three. */
 export function positionInOrder(lockOrder, lockId) {
   return lockOrder.order.indexOf(lockId);
 }
 
-/** True when `lockId` is the lock this order wants next, given how many are already open. */
 export function isNextLockInOrder(lockOrder, lockId, openedCount) {
   return lockOrder.order[openedCount] === lockId;
 }
 
-/** A phrase for the objective line, such as "1st of 3 · Brass Keypad". */
 export function ordinalLockLabel(lockOrder, openedCount) {
   const suffixes = ['1st', '2nd', '3rd'];
   const lockId = lockOrder.order[Math.min(openedCount, lockOrder.order.length - 1)];
   return `${suffixes[Math.min(openedCount, 2)]} of 3 · ${LOCK_NAMES[lockId]}`;
 }
 
-/** Every lock id the door carries, in the order they sit on the door left to right. */
 export const DOOR_LOCK_LAYOUT = [LOCK_KEYPAD, LOCK_DIAL, LOCK_HOIST];

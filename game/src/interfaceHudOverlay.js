@@ -16,28 +16,22 @@ import { NOTCH_COUNT, tideHeightAt, tideFillFraction } from './tideHeights24Floo
 import { TOTAL_ESCAPES, ESCAPE_AXES } from './escapeGenerator3456SeededEscapes.js';
 import { toolBarLabel } from './inventory36Tools.js';
 
-/** The top band the HUD lives in. */
 export const HUD_BAND = { x: 0, y: 0, width: 1280, height: 92 };
 
-/** The bottom bar with the inventory and the buttons. */
 export const INVENTORY_BAND = { x: 0, y: 700, width: 1280, height: 100 };
 
-/** How many tool slots the inventory bar shows. */
 export const INVENTORY_SLOTS = 6;
 
-/** The buttons along the bottom right, in drawing order. */
 export const HUD_BUTTONS = [
   { id: 'map', label: 'MAP', key: 'M', x: 962, y: 736, width: 96, height: 56 },
   { id: 'journal', label: 'JOURNAL', key: 'J', x: 1066, y: 736, width: 96, height: 56 },
   { id: 'hint', label: 'HINT', key: 'H', x: 1170, y: 736, width: 96, height: 56 },
 ];
 
-/** The button rectangles, for hit testing. */
 export function hudButtonRects() {
   return HUD_BUTTONS.map((button) => ({ ...button }));
 }
 
-/** Draw the whole HUD for one state. */
 export function drawHud(context, state, hud, clockSeconds, hoveredId) {
   drawTopBand(context);
   drawChamberPlate(context, 14, 8, 470, 76, state, hud);
@@ -47,7 +41,6 @@ export function drawHud(context, state, hud, clockSeconds, hoveredId) {
   drawStatChips(context, state, hud, clockSeconds);
 }
 
-/** The dark band the top plates sit on, with a brass lip under it. */
 function drawTopBand(context) {
   const band = context.createLinearGradient(0, 0, 0, HUD_BAND.height);
   band.addColorStop(0, 'rgba(6, 32, 38, 0.97)');
@@ -63,7 +56,6 @@ function drawTopBand(context) {
   drawRivetRow(context, 24, HUD_BAND.height - 2, 34, 36, 3);
 }
 
-/** The chamber plate: which of the twelve rooms this is, and what the room wants next. */
 function drawChamberPlate(context, x, y, width, height, state, hud) {
   context.save();
   drawPlate(context, x, y, width, height, 10, 'rgba(12, 54, 60, 0.92)', PALETTE.brassShade, 3);
@@ -75,7 +67,6 @@ function drawChamberPlate(context, x, y, width, height, state, hud) {
   context.restore();
 }
 
-/** The tide gauge: twenty four brass notches, the water inside them, and the notch count. */
 function drawTideGaugeStrip(context, x, y, width, height, state, hud) {
   context.save();
   drawPlate(context, x, y, width, height, 10, 'rgba(10, 46, 52, 0.94)', PALETTE.brassShade, 3);
@@ -112,7 +103,6 @@ function drawTideGaugeStrip(context, x, y, width, height, state, hud) {
   context.restore();
 }
 
-/** The escape counter: the number out of three thousand four hundred and fifty six, and its seed. */
 function drawEscapeCounterPlate(context, x, y, width, height, hud) {
   context.save();
   drawPlate(context, x, y, width, height, 10, 'rgba(12, 54, 60, 0.94)', PALETTE.brassShade, 3);
@@ -123,7 +113,6 @@ function drawEscapeCounterPlate(context, x, y, width, height, hud) {
   context.restore();
 }
 
-/** The bottom bar: the message strip, the six tool slots and the three buttons. */
 function drawInventoryBar(context, state, hud, hoveredId) {
   context.save();
   const band = context.createLinearGradient(0, INVENTORY_BAND.y, 0, INVENTORY_BAND.y + INVENTORY_BAND.height);
@@ -148,7 +137,6 @@ function drawInventoryBar(context, state, hud, hoveredId) {
   context.restore();
 }
 
-/** The colour the message strip uses for each kind of line. */
 function messageColour(kind) {
   if (kind === 'flood') return PALETTE.bad;
   if (kind === 'clue') return PALETTE.seaFoam;
@@ -158,7 +146,6 @@ function messageColour(kind) {
   return PALETTE.cream;
 }
 
-/** Where the six tool slots sit. */
 export function inventorySlotRects() {
   const slots = [];
   const startX = 14;
@@ -170,7 +157,6 @@ export function inventorySlotRects() {
   return slots;
 }
 
-/** One tool slot: a glyph, a name and the use it has, or an empty socket. */
 function drawToolSlot(context, slot, tool, index) {
   context.save();
   if (!tool) {
@@ -187,7 +173,6 @@ function drawToolSlot(context, slot, tool, index) {
   context.restore();
 }
 
-/** The tiny glyph inside a tool slot. */
 function drawToolSlotGlyph(context, x, y, kind) {
   context.save();
   context.strokeStyle = PALETTE.brassBright;
@@ -225,7 +210,6 @@ function drawToolSlotGlyph(context, x, y, kind) {
   context.restore();
 }
 
-/** The clock, the score and the hint count, in three small chips over the message strip. */
 function drawStatChips(context, state, hud, clockSeconds) {
   const chips = [
     { label: 'CLOCK', value: hud.clock, colour: state.secondsLeft < 90 ? PALETTE.bad : PALETTE.cream },
@@ -241,7 +225,6 @@ function drawStatChips(context, state, hud, clockSeconds) {
   });
 }
 
-/** One bottom bar button, with its key letter and its state. */
 function drawButton(context, button, hovered, state, hud) {
   context.save();
   const glow = hovered ? 0.9 : 0;

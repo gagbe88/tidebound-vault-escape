@@ -6,7 +6,6 @@
 import { CHAMBERS } from './chambers12TideboundVault.js';
 import { LOCK_KEYPAD, LOCK_DIAL, LOCK_HOIST } from './lockOrders12RotatingSequence.js';
 
-/** The four mechanism shapes a chamber can carry, in door order. */
 export const MECHANISM_BLUEPRINTS = [
   {
     role: 'keypad',
@@ -42,13 +41,11 @@ export const MECHANISM_BLUEPRINTS = [
   },
 ];
 
-/** A small integer hash, so each chamber's answers differ but stay the same on every visit. */
 function mechanismNumber(ordinal, salt, modulus) {
   const mixed = (ordinal * 2654435761 + salt * 40503) >>> 0;
   return mixed % modulus;
 }
 
-/** The four digit cipher of a chamber's keypad, built from its ordinal so the data is stable. */
 export function keypadCodeFor(ordinal) {
   return [
     mechanismNumber(ordinal, 11, 10),
@@ -58,7 +55,6 @@ export function keypadCodeFor(ordinal) {
   ];
 }
 
-/** The three numbers of a chamber's tumbler ring, each between 1 and 20. */
 export function dialComboFor(ordinal) {
   return [
     mechanismNumber(ordinal, 71, 20) + 1,
@@ -67,12 +63,10 @@ export function dialComboFor(ordinal) {
   ];
 }
 
-/** How many honest pulls a chamber's chain winch wants, between two and four. */
 export function hoistPullsFor(ordinal) {
   return 2 + mechanismNumber(ordinal, 131, 3);
 }
 
-/** Build the forty eight mechanisms from the twelve chambers and the four blueprints. */
 function buildMechanisms() {
   const built = [];
   for (const chamber of CHAMBERS) {
@@ -120,23 +114,18 @@ function buildMechanisms() {
   return built;
 }
 
-/** All forty eight mechanisms, in chamber order then door order. */
 export const MECHANISMS = buildMechanisms();
 
-/** How many mechanisms the vault holds: four in each of the twelve chambers. */
 export const MECHANISM_COUNT = MECHANISMS.length;
 
-/** The four mechanisms of one chamber. */
 export function mechanismsForChamber(chamberId) {
   return MECHANISMS.filter((mechanism) => mechanism.chamberId === chamberId);
 }
 
-/** The mechanism with a given id, or null. */
 export function mechanismById(id) {
   return MECHANISMS.find((mechanism) => mechanism.id === id) ?? null;
 }
 
-/** The mechanism that owns a lock in a chamber, or null when the chamber does not carry it. */
 export function mechanismForLock(chamberId, lockId) {
   return (
     MECHANISMS.find((mechanism) => mechanism.chamberId === chamberId && mechanism.lockId === lockId && mechanism.role !== 'scrawl') ??
@@ -144,12 +133,10 @@ export function mechanismForLock(chamberId, lockId) {
   );
 }
 
-/** The scrawl mechanism of a chamber, the one the UV torch reads. */
 export function scrawlForChamber(chamberId) {
   return MECHANISMS.find((mechanism) => mechanism.chamberId === chamberId && mechanism.role === 'scrawl') ?? null;
 }
 
-/** A one line summary for the chamber map card, such as "cipher 4 7 1 9 · ring 3 12 8". */
 export function mechanismSummary(mechanism) {
   return `${mechanism.role} · ${mechanism.answerText}`;
 }

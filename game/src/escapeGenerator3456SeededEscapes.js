@@ -10,16 +10,12 @@ import { cluesForChamber } from './clues144InPlainSight.js';
 import { toolsForChamber } from './inventory36Tools.js';
 import { DIFFICULTY_TIDES } from './tideGaugeAndEndings9.js';
 
-/** The three axes of an escape, and the product the counter shows. */
 export const ESCAPE_AXES = { chambers: 12, tides: 24, orders: 12 };
 
-/** 12 x 24 x 12 = 3456 distinct escapes. */
 export const TOTAL_ESCAPES = ESCAPE_AXES.chambers * ESCAPE_AXES.tides * ESCAPE_AXES.orders;
 
-/** How many escapes each chamber holds: 24 tides times 12 orders. */
 export const ESCAPES_PER_CHAMBER = ESCAPE_AXES.tides * ESCAPE_AXES.orders;
 
-/** A small seeded random, the same on every machine, so a seed always rebuilds its escape. */
 export function createSeededRandom(seed) {
   let state = (seed * 2654435761 + 1013904223) >>> 0;
   return function nextRandom() {
@@ -31,27 +27,22 @@ export function createSeededRandom(seed) {
   };
 }
 
-/** One pick from a list, by a random function. */
 export function pickFrom(list, random) {
   return list[Math.floor(random() * list.length) % list.length];
 }
 
-/** The chamber position of an escape number, from 0. */
 export function chamberPositionOf(escapeNumber) {
   return Math.floor((escapeNumber - 1) / ESCAPES_PER_CHAMBER) % ESCAPE_AXES.chambers;
 }
 
-/** The tide position of an escape number, from 0. */
 export function tidePositionOf(escapeNumber) {
   return Math.floor((escapeNumber - 1) / ESCAPE_AXES.orders) % ESCAPE_AXES.tides;
 }
 
-/** The lock order position of an escape number, from 0. */
 export function orderPositionOf(escapeNumber) {
   return (escapeNumber - 1) % ESCAPE_AXES.orders;
 }
 
-/** The escape number for a chamber, a tide notch and a lock order, all one based. */
 export function escapeNumberFor(chamberOrdinal, tideNotch, orderOrdinal) {
   return (
     ((chamberOrdinal - 1) * ESCAPES_PER_CHAMBER) +
@@ -61,17 +52,14 @@ export function escapeNumberFor(chamberOrdinal, tideNotch, orderOrdinal) {
   );
 }
 
-/** The next escape number, wrapping after the last. */
 export function nextEscapeNumber(escapeNumber) {
   return (escapeNumber % TOTAL_ESCAPES) + 1;
 }
 
-/** The difficulty an escape lands on, cycling through the three tides. */
 export function difficultyForEscape(escapeNumber) {
   return DIFFICULTY_TIDES[(escapeNumber - 1) % DIFFICULTY_TIDES.length];
 }
 
-/** The clue cards a given escape really contains: the four teaching cards plus two decoys. */
 export function cluesForEscape(chamberId, escapeNumber) {
   const chamberCards = cluesForChamber(chamberId);
   const essential = chamberCards.filter((clue) => clue.essential);
@@ -87,7 +75,6 @@ export function cluesForEscape(chamberId, escapeNumber) {
   return [...essential, ...decoys];
 }
 
-/** Everything an escape number decides, rebuilt from the number alone. */
 export function generateEscape(escapeNumber) {
   const number = Math.min(TOTAL_ESCAPES, Math.max(1, Math.round(escapeNumber)));
   const chamberPosition = chamberPositionOf(number);
@@ -124,12 +111,10 @@ export function generateEscape(escapeNumber) {
   };
 }
 
-/** A short line for the map card, such as "Cistern Gallery · notch 7 · Cipher Before Tumblers". */
 export function escapeCardLine(escape) {
   return `${escape.chamber.name} · tide notch ${escape.tideRow.notch} · ${escape.lockOrder.name}`;
 }
 
-/** The twelve chamber rows for the map screen, each with how many escapes it holds. */
 export function chamberRosterWithEscapeCounts() {
   return CHAMBERS.map((chamber) => ({
     chamber,

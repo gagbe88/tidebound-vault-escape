@@ -4,14 +4,12 @@
 
 import { CHAMBERS } from './chambers12TideboundVault.js';
 
-/** The three shelves, with the room height of each shelf lip and the notch that floods it. */
 export const TOOL_SHELVES = {
   high: { shelfY: 380, drownedAtNotch: 19, label: 'high shelf' },
   middle: { shelfY: 440, drownedAtNotch: 16, label: 'middle shelf' },
   low: { shelfY: 580, drownedAtNotch: 8, label: 'low shelf' },
 };
 
-/** The three tool shapes every chamber stocks, in the order the shelves read. */
 export const TOOL_BLUEPRINTS = [
   {
     kind: 'uv-torch',
@@ -36,7 +34,6 @@ export const TOOL_BLUEPRINTS = [
   },
 ];
 
-/** The flavour tools rotate, so two chambers never stock the same shortcuts. */
 const FLAVOUR_VARIANTS = [
   {
     kind: 'magnet',
@@ -64,7 +61,6 @@ const FLAVOUR_VARIANTS = [
   },
 ];
 
-/** Build the thirty six tools. */
 function buildTools() {
   const tools = [];
   for (const chamber of CHAMBERS) {
@@ -91,33 +87,26 @@ function buildTools() {
   return tools;
 }
 
-/** All thirty six tools, chamber by chamber. */
 export const TOOLS = buildTools();
 
-/** How many tools the vault stocks. */
 export const TOOL_COUNT = TOOLS.length;
 
-/** The three tools of one chamber. */
 export function toolsForChamber(chamberId) {
   return TOOLS.filter((tool) => tool.chamberId === chamberId);
 }
 
-/** The tool with a given id, or null. */
 export function toolById(id) {
   return TOOLS.find((tool) => tool.id === id) ?? null;
 }
 
-/** The tool of a kind in a chamber, or null. */
 export function toolOfKind(chamberId, kind) {
   return TOOLS.find((tool) => tool.chamberId === chamberId && tool.kind === kind) ?? null;
 }
 
-/** True when the shelf has not gone under at this notch, so the tool can still be lifted. */
 export function isToolReachable(tool, notch) {
   return notch < tool.drownedAtNotch;
 }
 
-/** A line for the inventory bar slot, such as "UV Torch · read-scrawl". */
 export function toolBarLabel(tool) {
   return `${tool.name} · ${tool.use.replace('-', ' ')}`;
 }

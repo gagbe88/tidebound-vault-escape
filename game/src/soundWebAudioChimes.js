@@ -1,13 +1,11 @@
 // The room's sounds, made with WebAudio and nothing else: a keypad click, a bolt sliding, a clue
 // chime, the tide swelling, a wrong answer's dull thud and the hatch's rising chord.
 
-/** The sound engine, built on the first gesture so a browser never blocks it. */
 export function createSoundEngine() {
   let context = null;
   let master = null;
   let muted = false;
 
-  /** Open the audio graph on the first click. */
   function ensureContext() {
     if (context) return context;
     const AudioContextClass = window.AudioContext ?? window.webkitAudioContext;
@@ -19,7 +17,6 @@ export function createSoundEngine() {
     return context;
   }
 
-  /** A single tone with a soft attack and a short life. */
   function tone(frequency, seconds, type = 'sine', gain = 0.6, slideTo = null) {
     const audio = ensureContext();
     if (!audio || muted) return;
@@ -37,7 +34,6 @@ export function createSoundEngine() {
     oscillator.stop(audio.currentTime + seconds + 0.02);
   }
 
-  /** A short burst of filtered noise, for water and for the chain. */
   function noise(seconds, gain = 0.4, filterHz = 900) {
     const audio = ensureContext();
     if (!audio || muted) return;
