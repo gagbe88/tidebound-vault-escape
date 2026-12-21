@@ -557,7 +557,7 @@ function drawVaultDoor(context, state, hud, clockSeconds) {
   drawDialLock(context, state, hud, clockSeconds);
   drawWinchLock(context, state, hud, clockSeconds);
   drawChainPlaque(context, state, hud);
-  drawLockLamps(context, state, hud);
+  drawLockLamps(context, state);
   context.restore();
 }
 
@@ -703,7 +703,7 @@ function drawChainPlaque(context, state, hud) {
 }
 
 /** Three lock lamps along the bottom of the door, red when shut and green when open. */
-function drawLockLamps(context, state, hud) {
+function drawLockLamps(context, state) {
   const names = ['CIPHER', 'DIAL', 'WINCH'];
   const numerals = ['I', 'II', 'III'];
   const baseY = 636;
@@ -865,9 +865,64 @@ function drawRisingWater(context, state, hud, clockSeconds) {
     context.ellipse(gx, gy, 12 + wobble(glint, 3) * 16, 2, 0, 0, Math.PI * 2);
     context.fill();
   }
+  drawDoorReflection(context, surfaceY, clockSeconds);
+  drawSurfaceFoam(context, surfaceY, clockSeconds);
   drawFloatingDebris(context, surfaceY, clockSeconds);
   context.restore();
+  drawSubmergedLockStatus(context, state, surfaceY);
   drawTideLineLabel(context, surfaceY, state);
+}
+
+/** The warm light of the door falling onto the flood, so the water reads as a surface. */
+function drawDoorReflection(context, surfaceY, clockSeconds) {
+  if (surfaceY > 760) return;
+  context.save();
+  const reflection = context.createLinearGradient(0, surfaceY, 0, 800);
+  reflection.addColorStop(0, 'rgba(255, 208, 136, 0.38)');
+  reflection.addColorStop(0.4, 'rgba(255, 190, 110, 0.14)');
+  reflection.addColorStop(1, 'rgba(255, 190, 110, 0)');
+  context.fillStyle = reflection;
+  context.beginPath();
+  const left = DOOR_FRAME.x + 26;
+  const right = DOOR_FRAME.x + DOOR_FRAME.width - 26;
+  context.moveTo(left, surfaceY);
+  for (let step = 0; step <= 14; step += 1) {
+    const x = left + (step / 14) * (right - left);
+    const ripple = Math.sin(step * 1.1 + clockSeconds * 2.4) * 3;
+    context.lineTo(x, surfaceY + ripple);
+  }
+  context.lineTo(right + 70, 800);
+  context.lineTo(left - 70, 800);
+  context.closePath();
+  context.fill();
+  context.restore();
+}
+
+/** A foam edge of small bubbles along the waterline, so the tide has a crisp border. */
+function drawSurfaceFoam(context, surfaceY, clockSeconds) {
+  context.save();
+  for (let bead = 0; bead < 26; bead += 1) {
+    const x = ((bead * 97) % 1280) + Math.sin(clockSeconds * 1.5 + bead) * 5;
+    const wave = Math.sin(x * 0.018 + clockSeconds * 1.6) * 5 + Math.sin(x * 0.041 - clockSeconds * 1.1) * 3;
+    const radius = 2 + (bead % 3);
+    context.fillStyle = bead % 2 === 0 ? 'rgba(236, 255, 250, 0.85)' : 'rgba(180, 240, 232, 0.6)';
+    context.beginPath();
+    context.arc(x, surfaceY + wave - radius * 0.4, radius, 0, Math.PI * 2);
+    context.fill();
+  }
+  context.restore();
+}
+
+/** The lock lamps again, seen through the flood, so a drowned lock still reads on the cover. */
+function drawSubmergedLockStatus(context, state, surfaceY) {
+  if (surfaceY < 620) return;
+  context.save();
+  context.globalAlpha = 0.86;
+  drawLockLamps(context, state);
+  context.globalAlpha = 1;
+  context.fillStyle = 'rgba(26, 128, 138, 0.16)';
+  context.fillRect(440, 630, 460, 44);
+  context.restore();
 }
 
 /** A small brass tag pinned to the waterline, so the water reads as a measured tide. */
